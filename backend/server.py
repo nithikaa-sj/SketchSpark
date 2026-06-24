@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import json
 import logging
+import re
+import uuid
 from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List
-import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,40 +22,97 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+EMERGENT_LLM_KEY = os.environ['EMERGENT_LLM_KEY']
 
-# Create a router with the /api prefix
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
+class GenerateIdeaRequest(BaseModel):
+    difficulty: str
+    category: str
+    mood: str
+
+
+class GeneratedIdea(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    title: str
+    description: str
+    materials: List[str]
+    estimated_time: str
+    difficulty: str
+    category: str
+    mood: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
+SYSTEM_PROMPT = """You are SketchSpark, a creative AI muse for artists. You generate sketch / drawing prompts that are evocative, specific, and beginner-to-advanced friendly.
+
+You MUST respond with ONLY a valid JSON object (no markdown, no code fences, no commentary). The JSON must match this exact schema:
+
+{
+  "title": "string - short evocative title, 3-7 words",
+  "description": "string - 2-4 sentences describing the drawing idea: what to draw, composition, lighting, key details, the feeling. Vivid and inspiring.",
+  "materials": ["string", ...]  // 3-6 items, e.g. "HB pencil", "blending stump", "kneaded eraser"
+  "estimated_time": "string - e.g. '30-45 min' or '1-2 hours'",
+  "difficulty": "string - must echo the requested difficulty exactly"
+}
+
+Tailor the materials to the difficulty (Beginner: simple; Advanced: more refined). Match the mood in tone and subject."""
+
+
+def _extract_json(raw: str) -> dict:
+    raw = raw.strip()
+    # strip ```json fences if any
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+    # find first {...}
+    match = re.search(r"\{[\s\S]*\}", raw)
+    if not match:
+        raise ValueError(f"No JSON object found in LLM response: {raw[:200]}")
+    return json.loads(match.group(0))
+
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "SketchSpark API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+@api_router.post("/generate-idea", response_model=GeneratedIdea)
+async def generate_idea(req: GenerateIdeaRequest):
+    session_id = f"sketchspark-{uuid.uuid4()}"
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=session_id,
+        system_message=SYSTEM_PROMPT,
+    ).with_model("anthropic", "claude-sonnet-4-5-20250929")
 
-# Include the router in the main app
+    user_text = (
+        f"Generate a single drawing idea.\n"
+        f"Difficulty: {req.difficulty}\n"
+        f"Category: {req.category}\n"
+        f"Mood: {req.mood}\n\n"
+        f"Return only the JSON object."
+    )
+
+    try:
+        response = await chat.send_message(UserMessage(text=user_text))
+        data = _extract_json(response if isinstance(response, str) else str(response))
+    except Exception as exc:
+        logger.exception("LLM generation failed")
+        raise HTTPException(status_code=502, detail=f"Idea generation failed: {exc}")
+
+    idea = GeneratedIdea(
+        title=str(data.get("title", "Untitled Sketch")).strip(),
+        description=str(data.get("description", "")).strip(),
+        materials=[str(m).strip() for m in data.get("materials", []) if str(m).strip()],
+        estimated_time=str(data.get("estimated_time", "30-45 min")).strip(),
+        difficulty=str(data.get("difficulty", req.difficulty)).strip(),
+        category=req.category,
+        mood=req.mood,
+    )
+    return idea
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -63,12 +123,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

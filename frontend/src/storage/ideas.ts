@@ -11,10 +11,15 @@ export type SavedIdea = {
   mood: string;
   created_at: string;
   saved_at: string;
+  image_base64?: string;
+  image_mime?: string;
 };
 
 const KEY = 'sketchspark:saved_ideas:v1';
 const ONBOARD_KEY = 'sketchspark:onboarded:v1';
+const MODE_KEY = 'sketchspark:gen_mode:v1';
+
+export type GenMode = 'text' | 'image';
 
 export async function getSavedIdeas(): Promise<SavedIdea[]> {
   const raw = await AsyncStorage.getItem(KEY);
@@ -50,4 +55,13 @@ export async function isOnboarded(): Promise<boolean> {
 
 export async function markOnboarded(): Promise<void> {
   await AsyncStorage.setItem(ONBOARD_KEY, '1');
+}
+
+export async function getGenMode(): Promise<GenMode> {
+  const raw = await AsyncStorage.getItem(MODE_KEY);
+  return raw === 'text' ? 'text' : 'image';
+}
+
+export async function setGenMode(mode: GenMode): Promise<void> {
+  await AsyncStorage.setItem(MODE_KEY, mode);
 }

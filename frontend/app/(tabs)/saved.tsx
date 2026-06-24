@@ -8,6 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -157,23 +158,33 @@ function Card({
   onOpen: () => void;
   tall: boolean;
 }) {
+  const imageUri = idea.image_base64
+    ? `data:${idea.image_mime || 'image/png'};base64,${idea.image_base64}`
+    : null;
   return (
     <Pressable
       onPress={onOpen}
       style={({ pressed }) => [
         styles.card,
-        { height: tall ? 220 : 170 },
+        { height: tall ? 240 : 190 },
         pressed && { transform: [{ scale: 0.98 }] },
       ]}
       testID={`saved-card-${idea.id}`}
     >
+      {imageUri ? (
+        <Image source={{ uri: imageUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      ) : (
+        <LinearGradient
+          colors={gradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <LinearGradient
-        colors={gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['rgba(15,12,21,0.1)', 'rgba(15,12,21,0.85)']}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.cardOverlay} />
       <View style={styles.cardContent}>
         <View style={styles.cardTopRow}>
           <View style={styles.cardBadge}>

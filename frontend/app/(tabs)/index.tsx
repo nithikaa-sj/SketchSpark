@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
   Category,
   Mood,
 } from '@/src/theme';
+import { getGenMode, setGenMode, GenMode } from '@/src/storage/ideas';
 
 const CATEGORY_ICON: Record<Category, keyof typeof Ionicons.glyphMap> = {
   Portrait: 'person',
@@ -44,8 +45,19 @@ export default function Home() {
   const [difficulty, setDifficulty] = useState<Difficulty>('Beginner');
   const [category, setCategory] = useState<Category>('Portrait');
   const [mood, setMood] = useState<Mood>('Calm');
+  const [mode, setMode] = useState<GenMode>('image');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getGenMode().then(setMode);
+  }, []);
+
+  const handleModeChange = (next: GenMode) => {
+    Haptics.selectionAsync().catch(() => {});
+    setMode(next);
+    setGenMode(next);
+  };
 
   const handleGenerate = async () => {
     setError(null);
@@ -70,6 +82,7 @@ export default function Home() {
           difficulty,
           category,
           mood,
+          mode,
         },
       });
     } catch (e: any) {
@@ -98,6 +111,38 @@ export default function Home() {
             <View style={styles.sparkBadge}>
               <Ionicons name="sparkles" size={22} color={theme.color.onBrandSecondary} />
             </View>
+          </View>
+
+          {/* Mode Toggle */}
+          <View style={styles.modeToggle} testID="mode-toggle">
+            <Pressable
+              onPress={() => handleModeChange('text')}
+              style={[styles.modeOption, mode === 'text' && styles.modeOptionActive]}
+              testID="mode-text-only"
+            >
+              <Ionicons
+                name="document-text-outline"
+                size={16}
+                color={mode === 'text' ? theme.color.onBrandPrimary : theme.color.onSurfaceTertiary}
+              />
+              <Text style={[styles.modeText, mode === 'text' && styles.modeTextActive]}>
+                Text only
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => handleModeChange('image')}
+              style={[styles.modeOption, mode === 'image' && styles.modeOptionActive]}
+              testID="mode-with-image"
+            >
+              <Ionicons
+                name="image-outline"
+                size={16}
+                color={mode === 'image' ? theme.color.onBrandPrimary : theme.color.onSurfaceTertiary}
+              />
+              <Text style={[styles.modeText, mode === 'image' && styles.modeTextActive]}>
+                Text + reference
+              </Text>
+            </Pressable>
           </View>
 
           {/* Difficulty */}
@@ -222,7 +267,9 @@ export default function Home() {
             ) : (
               <>
                 <Ionicons name="sparkles" size={20} color={theme.color.onBrandPrimary} />
-                <Text style={styles.ctaText}>Generate Idea</Text>
+                <Text style={styles.ctaText}>
+                  {mode === 'image' ? 'Generate Idea + Reference' : 'Generate Idea'}
+                </Text>
               </>
             )}
           </Pressable>
@@ -383,5 +430,34 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 16,
     letterSpacing: 0.3,
+  },
+  modeToggle: {
+    flexDirection: 'row',
+    backgroundColor: theme.color.surfaceSecondary,
+    borderRadius: theme.radius.pill,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    marginBottom: theme.spacing.md,
+  },
+  modeOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: theme.radius.pill,
+  },
+  modeOptionActive: {
+    backgroundColor: theme.color.brandPrimary,
+  },
+  modeText: {
+    color: theme.color.onSurfaceTertiary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  modeTextActive: {
+    color: theme.color.onBrandPrimary,
   },
 });

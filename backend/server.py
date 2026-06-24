@@ -13,7 +13,6 @@ from typing import List
 from datetime import datetime, timezone
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -32,6 +31,19 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
+
+
+class GenerateImageRequest(BaseModel):
+    title: str
+    description: str
+    difficulty: str
+    category: str
+    mood: str
+
+
+class GeneratedImage(BaseModel):
+    image_base64: str
+    mime_type: str = "image/png"
 
 
 class GenerateIdeaRequest(BaseModel):
@@ -117,6 +129,42 @@ async def generate_idea(req: GenerateIdeaRequest):
         mood=req.mood,
     )
     return idea
+
+
+def _build_image_prompt(req: GenerateImageRequest) -> str:
+    return (
+        f"A pencil sketch reference drawing on white paper. Soft grayscale graphite, light shading, "
+        f"loose construction lines, NOT a finished polished artwork — this is an artist reference / "
+        f"pose / composition study an artist would draw from.\n"
+        f"Subject: {req.title}. {req.description}\n"
+        f"Category: {req.category}. Mood: {req.mood}. Difficulty level: {req.difficulty} "
+        f"(simpler composition for Beginner, more detailed for Advanced).\n"
+        f"Style: minimal pencil sketch, monochrome graphite, white background, clear silhouette, "
+        f"simple composition suitable as a drawing reference. No color. No text. No watermarks."
+    )
+
+
+@api_router.post("/generate-image", response_model=GeneratedImage)
+async def generate_image(req: GenerateImageRequest):
+    session_id = f"sketchspark-img-{uuid.uuid4()}"
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=session_id,
+        system_message="You generate pencil sketch reference images for artists.",
+    ).with_model("gemini", "gemini-3.1-flash-image-preview").with_params(modalities=["image", "text"])
+
+    prompt = _build_image_prompt(req)
+    try:
+        _, images = await chat.send_message_multimodal_response(UserMessage(text=prompt))
+    except Exception as exc:
+        logger.exception("Image generation failed")
+        raise HTTPException(status_code=502, detail=f"Image generation failed: {exc}")
+
+    if not images:
+        raise HTTPException(status_code=502, detail="Model returned no image")
+
+    img = images[0]
+    return GeneratedImage(image_base64=img["data"], mime_type=img.get("mime_type", "image/png"))
 
 
 app.include_router(api_router)

@@ -17,11 +17,13 @@ import {
   DIFFICULTIES,
   CATEGORIES,
   MOODS,
+  STYLES,
   Difficulty,
   Category,
   Mood,
+  Style,
 } from '@/src/theme';
-import { getGenMode, setGenMode, GenMode } from '@/src/storage/ideas';
+import { getGenMode, setGenMode, getStyle, setStyle, GenMode } from '@/src/storage/ideas';
 
 const CATEGORY_ICON: Record<Category, keyof typeof Ionicons.glyphMap> = {
   Portrait: 'person',
@@ -38,6 +40,20 @@ const MOOD_EMOJI: Record<Mood, string> = {
   Happy: '☀️',
   Aesthetic: '✨',
   Emotional: '💭',
+  Rainy: '🌧️',
+  Dreamy: '☁️',
+  Vintage: '📜',
+  Magical: '🪄',
+  Romantic: '🌹',
+  Dramatic: '🎭',
+};
+
+const STYLE_ICON: Record<Style, keyof typeof MaterialCommunityIcons.glyphMap> = {
+  'Pencil Sketch': 'pencil-outline',
+  'Charcoal Drawing': 'gesture',
+  'Watercolor Painting': 'palette-outline',
+  'Oil Painting': 'brush',
+  'Ink Drawing': 'fountain-pen-tip',
 };
 
 export default function Home() {
@@ -45,18 +61,26 @@ export default function Home() {
   const [difficulty, setDifficulty] = useState<Difficulty>('Beginner');
   const [category, setCategory] = useState<Category>('Portrait');
   const [mood, setMood] = useState<Mood>('Calm');
+  const [style, setStyleState] = useState<Style>('Pencil Sketch');
   const [mode, setMode] = useState<GenMode>('image');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getGenMode().then(setMode);
+    getStyle().then((s) => setStyleState(s as Style));
   }, []);
 
   const handleModeChange = (next: GenMode) => {
     Haptics.selectionAsync().catch(() => {});
     setMode(next);
     setGenMode(next);
+  };
+
+  const handleStyleChange = (next: Style) => {
+    Haptics.selectionAsync().catch(() => {});
+    setStyleState(next);
+    setStyle(next);
   };
 
   const handleGenerate = async () => {
@@ -83,6 +107,7 @@ export default function Home() {
           category,
           mood,
           mode,
+          style,
         },
       });
     } catch (e: any) {
@@ -229,10 +254,43 @@ export default function Home() {
             })}
           </ScrollView>
 
+          {/* Reference Style — only shown when image mode */}
+          {mode === 'image' ? (
+            <>
+              <Text style={styles.sectionTitle}>Reference Style</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipsRow}
+                testID="style-row"
+              >
+                {STYLES.map((s) => {
+                  const active = s === style;
+                  return (
+                    <Pressable
+                      key={s}
+                      onPress={() => handleStyleChange(s)}
+                      style={[styles.chip, styles.styleChip, active && styles.chipActive]}
+                      testID={`style-${s.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      <MaterialCommunityIcons
+                        name={STYLE_ICON[s]}
+                        size={16}
+                        color={active ? theme.color.onBrandPrimary : theme.color.onSurfaceSecondary}
+                      />
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{s}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          ) : null}
+
           <View style={styles.summary}>
             <Feather name="info" size={14} color={theme.color.muted} />
-            <Text style={styles.summaryText}>
+            <Text style={styles.summaryText} testID="home-summary">
               {difficulty} · {category} · {mood}
+              {mode === 'image' ? ` · ${style}` : ''}
             </Text>
           </View>
 
@@ -367,6 +425,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   moodChip: { paddingHorizontal: theme.spacing.md },
+  styleChip: { paddingHorizontal: theme.spacing.lg },
   chipActive: {
     backgroundColor: theme.color.brandPrimary,
     borderColor: theme.color.brandPrimary,

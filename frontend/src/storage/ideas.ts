@@ -13,11 +13,13 @@ export type SavedIdea = {
   saved_at: string;
   image_base64?: string;
   image_mime?: string;
+  style?: string;
 };
 
 const KEY = 'sketchspark:saved_ideas:v1';
 const ONBOARD_KEY = 'sketchspark:onboarded:v1';
 const MODE_KEY = 'sketchspark:gen_mode:v1';
+const STYLE_KEY = 'sketchspark:style:v1';
 
 export type GenMode = 'text' | 'image';
 
@@ -64,4 +66,13 @@ export async function getGenMode(): Promise<GenMode> {
 
 export async function setGenMode(mode: GenMode): Promise<void> {
   await AsyncStorage.setItem(MODE_KEY, mode);
+}
+
+export async function getStyle(): Promise<string> {
+  const raw = await AsyncStorage.getItem(STYLE_KEY);
+  return raw || 'Pencil Sketch';
+}
+
+export async function setStyle(style: string): Promise<void> {
+  await AsyncStorage.setItem(STYLE_KEY, style);
 }

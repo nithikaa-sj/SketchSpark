@@ -1,0 +1,45 @@
+{
+  "summary": "Reference Style + Expanded Moods upgrade verified end-to-end. Backend: 11/11 pytest pass (BASE_URL=EXPO_PUBLIC_BACKEND_URL). Covered /api/ health, 5x /api/generate-idea regression with new moods (Calm, Rainy, Magical, Vintage, Dramatic), 3x /api/generate-image with style (Portrait+Emotional+Charcoal Drawing+Intermediate, Nature+Rainy+Watercolor Painting+Beginner, Fantasy+Dramatic+Oil Painting+Advanced) all returning image_base64 >140KB, 1x default-style (style omitted -> Pencil Sketch) and 1x style-differentiation (Pencil vs Charcoal base64 prefixes differ). Frontend (390x844 mobile viewport, web preview): Home shows new REFERENCE STYLE section with testID 'style-row' and all 5 chips (style-pencil-sketch/charcoal-drawing/watercolor-painting/oil-painting/ink-drawing). All 6 new moods present (mood-rainy/dreamy/vintage/magical/romantic/dramatic). Default style is Pencil Sketch; selecting Charcoal Drawing updates home-summary to 'Beginner · Portrait · Calm · Charcoal Drawing' and persists across reload via localStorage key 'sketchspark:style:v1'. Toggling to Text only hides the style-row (query returns None) and removes style from summary. Full flow: Intermediate + Portrait + Emotional + Charcoal Drawing generated 'Tears in Morning Light' with a 1.3MB charcoal portrait image. Loader text confirmed as 'Creating your artistic inspiration…' (NOT 'visual inspiration'). Result screen shows three tags: Portrait, Emotional, Charcoal Drawing. Saving persists style='Charcoal Drawing' and image_base64 (~1.3MB) into AsyncStorage; reopening the saved card on the Saved tab shows the Charcoal Drawing tag and the same image without regeneration. Style differentiation between Pencil Sketch and Charcoal Drawing confirmed both in backend pytest and via visible image content.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "result.tsx", "issues": ["GRADIENT_BY_MOOD only contains 5 moods (Calm/Dark/Happy/Aesthetic/Emotional); the 6 new moods (Rainy, Dreamy, Vintage, Magical, Romantic, Dramatic) silently fall back to the Calm gradient when used as the placeholder behind the image. Cosmetic — invisible once the image arrives. Reference: /app/frontend/app/result.tsx:39-45."]}
+    ],
+    "react_native_issues": [
+      {"component": "result.tsx / index.tsx", "issue": "react-native-web deprecation warnings: 'shadow*' style props deprecated (use boxShadow); props.pointerEvents deprecated (use style.pointerEvents). Cosmetic. Reference: result.tsx (regenBtn shadows), index.tsx:307 ctaWrap pointerEvents='box-none'."},
+      {"component": "splash animation", "issue": "Animated useNativeDriver not supported on web (RCTAnimation missing). Cosmetic — JS fallback works."},
+      {"component": "expo packages", "issue": "Mismatched versions reported on Expo start: expo@54.0.34 (expected ~54.0.35), expo-font@14.0.11 (expected ~14.0.12), expo-router@6.0.23 (expected ~6.0.24). Not blocking, but worth a `yarn expo install --check`."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_sketchspark_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: extend GRADIENT_BY_MOOD in /app/frontend/app/result.tsx with the 6 new moods (Rainy/Dreamy/Vintage/Magical/Romantic/Dramatic) so the loader/placeholder gradient matches the mood instead of defaulting to Calm.",
+    "Optional polish: address react-native-web 'shadow*' → 'boxShadow' and props.pointerEvents → style.pointerEvents.",
+    "Optional: run `yarn expo install --check` to align expo / expo-font / expo-router with the expected SDK 54 patch versions."
+  ],
+  "critical_code_review_comments": [
+    "server.py: STYLE_DIRECTIONS and MOOD_DIRECTIONS lookups correctly fall back (Pencil Sketch / passthrough) for unknown values — good defensive defaults.",
+    "index.tsx: Reference Style row is gated by `mode === 'image'`, matching spec; persists via setStyle()/getStyle() on AsyncStorage key 'sketchspark:style:v1'.",
+    "result.tsx: fetchImage now sends `style: params.style || 'Pencil Sketch'` to /api/generate-image and stores it on the idea — saved idea carries the style through. Loader subtitle dynamically shows the selected style name. Good.",
+    "saved.tsx: When opening a saved idea, params.style falls back to 'Pencil Sketch' for legacy entries — backwards compatible."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_sketchspark_api.py",
+    "/app/test_reports/iteration_3.json",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "success_rate": {"backend": "100% (11/11 pytest)", "frontend": "100% on the new Reference Style + Moods scope (style-row gating, 5 style chips, 6 new mood chips, summary update, persistence, loader text, style tag, save+reopen with style preserved)"},
+  "seed_data_creation": "One idea ('Tears in Morning Light') was saved to localStorage during testing with style='Charcoal Drawing' and ~1.3MB image_base64; cleared between runs by pre-seeding storage in the playwright script.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Frontend tests use EXPO_PUBLIC_BACKEND_URL from /app/frontend/.env. To exercise new style flow on web, pre-seed localStorage: sketchspark:onboarded:v1='1', sketchspark:gen_mode:v1='image', sketchspark:style:v1='<style>'. testIDs for new chips: style-row (container), style-pencil-sketch / style-charcoal-drawing / style-watercolor-painting / style-oil-painting / style-ink-drawing; new moods: mood-rainy / mood-dreamy / mood-vintage / mood-magical / mood-romantic / mood-dramatic. Result screen summary lives at testID home-summary; loader copy is now 'Creating your artistic inspiration…'. Image generation takes ~8–15s; allow up to 60s in waits.",
+  "rca_of_issue": "N/A — no functional bugs found this iteration. The only behavioural gap is cosmetic: result.tsx GRADIENT_BY_MOOD does not have entries for the 6 new moods, so the loader-stage gradient is the Calm one for those moods. This does not affect the generated image and is hidden once the image renders."
+}

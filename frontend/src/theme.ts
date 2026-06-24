@@ -43,8 +43,28 @@ export const theme = {
 
 export const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'] as const;
 export const CATEGORIES = ['Portrait', 'Nature', 'Animals', 'Anime', 'Objects', 'Fantasy'] as const;
-export const MOODS = ['Calm', 'Dark', 'Happy', 'Aesthetic', 'Emotional'] as const;
+export const MOODS = [
+  'Calm',
+  'Dark',
+  'Happy',
+  'Aesthetic',
+  'Emotional',
+  'Rainy',
+  'Dreamy',
+  'Vintage',
+  'Magical',
+  'Romantic',
+  'Dramatic',
+] as const;
+export const STYLES = [
+  'Pencil Sketch',
+  'Charcoal Drawing',
+  'Watercolor Painting',
+  'Oil Painting',
+  'Ink Drawing',
+] as const;
 
 export type Difficulty = (typeof DIFFICULTIES)[number];
 export type Category = (typeof CATEGORIES)[number];
 export type Mood = (typeof MOODS)[number];
+export type Style = (typeof STYLES)[number];

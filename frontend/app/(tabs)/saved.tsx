@@ -105,6 +105,8 @@ export default function Saved() {
                           difficulty: idea.difficulty,
                           category: idea.category,
                           mood: idea.mood,
+                          style: idea.style || 'Pencil Sketch',
+                          mode: idea.image_base64 ? 'image' : 'text',
                           fromSaved: '1',
                         },
                       })
@@ -128,6 +130,8 @@ export default function Saved() {
                           difficulty: idea.difficulty,
                           category: idea.category,
                           mood: idea.mood,
+                          style: idea.style || 'Pencil Sketch',
+                          mode: idea.image_base64 ? 'image' : 'text',
                           fromSaved: '1',
                         },
                       })

@@ -33,6 +33,7 @@ type Idea = {
   created_at: string;
   image_base64?: string;
   image_mime?: string;
+  style?: string;
 };
 
 const GRADIENT_BY_MOOD: Record<string, [string, string]> = {
@@ -96,6 +97,7 @@ export default function Result() {
             difficulty: target.difficulty,
             category: target.category,
             mood: target.mood,
+            style: (params.style as string) || 'Pencil Sketch',
           }),
         }
       );
@@ -103,7 +105,12 @@ export default function Result() {
       const data = await res.json();
       setIdea((curr) =>
         curr && curr.id === target.id
-          ? { ...curr, image_base64: data.image_base64, image_mime: data.mime_type }
+          ? {
+              ...curr,
+              image_base64: data.image_base64,
+              image_mime: data.mime_type,
+              style: (params.style as string) || 'Pencil Sketch',
+            }
           : curr
       );
     } catch (e: any) {
@@ -291,8 +298,10 @@ export default function Result() {
                     <Ionicons name="sparkles" size={28} color={theme.color.brandSecondary} />
                   </View>
                   <ActivityIndicator color={theme.color.brandPrimary} />
-                  <Text style={styles.loaderTitle}>Creating your visual inspiration…</Text>
-                  <Text style={styles.loaderSubtitle}>Pencil-sketch reference, ~10s</Text>
+                  <Text style={styles.loaderTitle}>Creating your artistic inspiration…</Text>
+                  <Text style={styles.loaderSubtitle}>
+                    {(params.style as string) || idea.style || 'Pencil Sketch'} reference, ~10s
+                  </Text>
                 </View>
               )}
               {!imageLoading && !imageUri && imageError ? (
@@ -345,6 +354,7 @@ export default function Result() {
           <View style={styles.tagRow}>
             <Tag label={idea.category} />
             <Tag label={idea.mood} />
+            {idea.style ? <Tag label={idea.style} /> : null}
           </View>
           <Text style={styles.title} testID="result-title">
             {idea.title}

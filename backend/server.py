@@ -39,6 +39,7 @@ class GenerateImageRequest(BaseModel):
     difficulty: str
     category: str
     mood: str
+    style: str = "Pencil Sketch"
 
 
 class GeneratedImage(BaseModel):
@@ -131,16 +132,57 @@ async def generate_idea(req: GenerateIdeaRequest):
     return idea
 
 
+STYLE_DIRECTIONS: dict[str, str] = {
+    "Pencil Sketch": (
+        "Pencil sketch on white paper. Soft graphite shading, light construction lines, "
+        "loose hatching. Monochrome, no color. Looks like a reference sketch — NOT a finished piece."
+    ),
+    "Charcoal Drawing": (
+        "Charcoal drawing. Rich dark blacks, smudged greys, rough paper texture, expressive smearing "
+        "and broad strokes. Monochrome dramatic value range."
+    ),
+    "Watercolor Painting": (
+        "Watercolor painting. Soft translucent washes, gentle color bleeds, visible paper texture, "
+        "loose brush strokes, light pigment. Subtle natural colors."
+    ),
+    "Oil Painting": (
+        "Oil painting. Rich impasto brush strokes, painterly visible texture, saturated layered colors, "
+        "classical fine-art feel."
+    ),
+    "Ink Drawing": (
+        "Ink drawing on white paper. Strong confident black outlines, cross-hatching for shadow, "
+        "pure black ink only, no greys, no color."
+    ),
+}
+
+MOOD_DIRECTIONS: dict[str, str] = {
+    "Calm": "calm peaceful atmosphere, gentle balanced composition, soft natural light",
+    "Dark": "dark moody atmosphere, deep shadows, low-key lighting, heavy negative space",
+    "Happy": "bright cheerful atmosphere, open airy composition, warm friendly light",
+    "Aesthetic": "elegant aesthetic composition, refined details, tasteful lighting",
+    "Emotional": "intimate emotional atmosphere, expressive gesture, evocative lighting",
+    "Rainy": "rainy moody atmosphere, rain streaks, wet glistening surfaces, overcast diffused light, soft reflections",
+    "Dreamy": "dreamy ethereal atmosphere, hazy soft focus, gentle pastel light, floating weightless feel",
+    "Vintage": "vintage retro feeling, old-art look, slightly aged paper or canvas, classical proportions, nostalgic styling",
+    "Magical": "magical fantasy atmosphere, glowing highlights, sparkles or wisps of light, enchanted whimsical mood",
+    "Romantic": "romantic warm atmosphere, soft golden light, tender intimate composition, gentle emotion",
+    "Dramatic": "dramatic high-contrast lighting, strong rim/back light, deep shadows, cinematic composition",
+}
+
+
 def _build_image_prompt(req: GenerateImageRequest) -> str:
+    style_block = STYLE_DIRECTIONS.get(req.style, STYLE_DIRECTIONS["Pencil Sketch"])
+    mood_block = MOOD_DIRECTIONS.get(req.mood, req.mood)
     return (
-        f"A pencil sketch reference drawing on white paper. Soft grayscale graphite, light shading, "
-        f"loose construction lines, NOT a finished polished artwork — this is an artist reference / "
-        f"pose / composition study an artist would draw from.\n"
+        f"An artist reference image — a study an artist would draw or paint from. "
+        f"This is a reference, NOT a polished finished artwork.\n"
         f"Subject: {req.title}. {req.description}\n"
-        f"Category: {req.category}. Mood: {req.mood}. Difficulty level: {req.difficulty} "
-        f"(simpler composition for Beginner, more detailed for Advanced).\n"
-        f"Style: minimal pencil sketch, monochrome graphite, white background, clear silhouette, "
-        f"simple composition suitable as a drawing reference. No color. No text. No watermarks."
+        f"Category: {req.category}.\n"
+        f"Mood: {mood_block}.\n"
+        f"Difficulty level: {req.difficulty} (simpler composition for Beginner, more detailed for Advanced).\n"
+        f"Style: {style_block}\n"
+        f"Simple readable composition suitable as a reference. Clear silhouette. "
+        f"No text, no watermarks, no signatures."
     )
 
 

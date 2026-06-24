@@ -1,0 +1,175 @@
+{
+  "app_name": "SketchSpark",
+  "personality": "2 Material You / Expressive Dark structure with 4 Tactile / Playful rounded shapes",
+  "personality_one_liner": "A vibrant, immersive dark mode experience featuring chunky rounded cards, electric purple accents, and Duolingo-style playfulness to inspire creativity.",
+  "color": {
+    "surface": "#0F0C15",
+    "onSurface": "#F8F7FA",
+    "surfaceSecondary": "#1C1726",
+    "onSurfaceSecondary": "#E1DFE6",
+    "surfaceTertiary": "#292138",
+    "onSurfaceTertiary": "#C9C4D6",
+    "surfaceInverse": "#F8F7FA",
+    "onSurfaceInverse": "#0F0C15",
+    "brand": "#9D4EDD",
+    "brandPrimary": "#B882FC",
+    "onBrandPrimary": "#1A0A26",
+    "brandSecondary": "#FFB703",
+    "onBrandSecondary": "#332400",
+    "brandTertiary": "#4A2375",
+    "onBrandTertiary": "#E2C2FF",
+    "success": "#58CC02",
+    "onSuccess": "#0B1A00",
+    "warning": "#FFB703",
+    "onWarning": "#332400",
+    "error": "#FF4B4B",
+    "onError": "#330A0A",
+    "info": "#2E8CFF",
+    "onInfo": "#001A33",
+    "border": "#292138",
+    "borderStrong": "#7B2CBF",
+    "divider": "#1C1726"
+  },
+  "typography": {
+    "displayFontFamily": "Outfit",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous tactile padding. Rely on spacing and soft backgrounds rather than sharp borders. Avoid dense, cramped layouts.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Use dark frosted glass (`surface` base with blur) for the bottom tab bar and sticky headers.",
+      "Use blur layers over feature images or behind modal sheets."
+    ],
+    "dont's": [
+      "Don't use glass on regular list items or form dropdowns.",
+      "Don't allow background text to bleed through header blurs."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Splash",
+      "purpose": "Introduce the brand with the logo and tagline.",
+      "states": {
+        "loading": "Centered Phosphor PencilLine and Sparkle icon in a brandTertiary circle, tagline below in Outfit."
+      },
+      "layout": "Center aligned content. Full screen surface background."
+    },
+    {
+      "name": "Onboarding",
+      "purpose": "Educate the user on features in a 3-step carousel.",
+      "states": {
+        "loading": "Spinner",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Horizontal ScrollView/FlatList. Top 60% shows a large themed illustration/image with a gradient-to-dark vertical scrim fading into the background. Bottom 40% contains Outfit title, Plus Jakarta subtitle, and a sticky pill-shaped primary CTA at the bottom."
+    },
+    {
+      "name": "Home",
+      "purpose": "Allow the user to select Difficulty, Category, and Mood to generate an idea.",
+      "states": {
+        "loading": "Skeleton of chips and cards.",
+        "empty": "N/A",
+        "error": "Failed to load categories, Retry button."
+      },
+      "layout": "Vertical scroll. Sections for Difficulty, Category, and Mood. Use horizontal ScrollViews for Categories and Moods, styled as chunky pill-shaped chips (surfaceTertiary for unselected, brandPrimary for selected). Sticky 'Generate Idea' CTA pinned to the bottom above the tab bar."
+    },
+    {
+      "name": "Result",
+      "purpose": "Display the generated sketch idea, image, and metadata.",
+      "states": {
+        "loading": "Centered amber spark spinner with 'Generating idea...' text.",
+        "empty": "N/A",
+        "error": "Error generating idea + Retry CTA."
+      },
+      "layout": "Hero image at the top (cover image of a sketch) with a gradient scrim. Title layered on the scrim. Below the image: a 3-column pill row for 'Time', 'Difficulty', and 'Materials'. Body text for the description. A fixed bottom container with two buttons: 'Save Idea' (Secondary/Amber) and 'Generate Again' (Primary/Purple)."
+    },
+    {
+      "name": "SavedIdeas",
+      "purpose": "Gallery of the user's saved sketch ideas.",
+      "states": {
+        "loading": "Masonry skeleton loader.",
+        "empty": "Illustration of an empty sketchbook, 'No saved ideas yet', 'Generate One' CTA.",
+        "error": "Could not load saved ideas + Retry."
+      },
+      "layout": "Pinterest-style 2-column masonry grid (or wrapped flex grid). Cards use surfaceSecondary, highly rounded corners (lg), and feature the sketch image at the top with the title below. Soft 1px borderStrong outline on cards."
+    }
+  ],
+  "images": {
+    "onboarding_1": {
+      "url": "https://images.unsplash.com/photo-1516962215378-7fa2e137ae93",
+      "alt": "white lead pencil on surface"
+    },
+    "onboarding_2": {
+      "url": "https://images.pexels.com/photos/29506612/pexels-photo-29506612.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Vibrant abstract art featuring dynamic neon light lines in a dark background"
+    },
+    "onboarding_3": {
+      "url": "https://images.pexels.com/photos/9665372/pexels-photo-9665372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Captivating light trails on a dark backdrop"
+    },
+    "result_portrait_sketch": {
+      "url": "https://images.unsplash.com/photo-1593472807861-5bb884af28f6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwxfHxwZW5jaWwlMjBza2V0Y2glMjBwb3J0cmFpdCUyMGRyYXdpbmd8ZW58MHx8fHwxNzgyMDA1NDI0fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "womans face pencil sketch"
+    },
+    "saved_idea_1": {
+      "url": "https://images.pexels.com/photos/6593546/pexels-photo-6593546.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Creative sketch designs and drawing tools on a table"
+    }
+  },
+  "haptics": {
+    "events": {
+      "select_chip": "selection",
+      "generate_idea": "medium",
+      "save_idea": "success",
+      "delete_idea": "warning",
+      "tab_press": "light"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the Dark theme with electric purple (brandPrimary) and amber (brandSecondary) colors.",
+    "Implement chunky, tactile components (radius lg to pill) inspired by Duolingo, avoiding thin, sharp UI elements.",
+    "Use Phosphor icons. Combine PencilLine and Sparkle for the splash screen logo.",
+    "Ensure the 'Generate Idea' CTA is sticky at the bottom of the Home scroll view, using absolute positioning over a glass or surface-tinted bottom container to prevent content occlusion.",
+    "Apply a top-to-bottom linear gradient scrim behind ANY text overlaid on images (e.g., Onboarding and Result hero image), transitioning from transparent to surfaceInverse at 80% opacity.",
+    "Use a Pinterest-style 2-column flexWrap layout with space-between for the Saved Ideas grid. Do NOT allow right-side orphans to collapse randomly; ensure width is calculated correctly."
+  ]
+}

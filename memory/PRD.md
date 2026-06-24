@@ -17,7 +17,13 @@ SketchSpark is an AI-powered drawing-idea generator for artists & beginners. Use
 - `/result` AI result with Save / Generate Again
 
 ## API
-- `POST /api/generate-idea` body: `{difficulty, category, mood}` → returns `GeneratedIdea`
+- `POST /api/generate-idea` body: `{difficulty, category, mood}` → returns `GeneratedIdea` (Claude Sonnet 4.5)
+- `POST /api/generate-image` body: `{title, description, difficulty, category, mood}` → returns `{image_base64, mime_type}` (Gemini Nano Banana — pencil-sketch grayscale reference)
+
+## Reference Image Feature
+- Home has a "Text only" / "Text + reference" mode toggle persisted in AsyncStorage
+- Result screen shows the image at the top with purple-glow border, "Creating your visual inspiration…" loader, tap-to-zoom modal, Download (Save to Photos via `expo-media-library`) and Share (`expo-sharing`) buttons
+- Saved ideas store the base64 image; Saved card uses it as background, opening it re-shows the result without re-fetching
 
 ## Design
 Dark theme (#0F0C15) + Electric purple #9D4EDD/#B882FC + Amber #FFB703. Chunky rounded cards, Pinterest/Duolingo influence.

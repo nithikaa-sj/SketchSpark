@@ -54,7 +54,9 @@ export default function Onboarding() {
 
   const handleNext = async () => {
     if (index < SLIDES.length - 1) {
-      listRef.current?.scrollToIndex({ index: index + 1, animated: true });
+      const next = index + 1;
+      setIndex(next);
+      listRef.current?.scrollToIndex({ index: next, animated: true });
     } else {
       await markOnboarded();
       router.replace('/(tabs)');

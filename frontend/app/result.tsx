@@ -42,6 +42,12 @@ const GRADIENT_BY_MOOD: Record<string, [string, string]> = {
   Happy: ['#FFB703', '#9D4EDD'],
   Aesthetic: ['#B882FC', '#FFB703'],
   Emotional: ['#7B2CBF', '#FF4B4B'],
+  Rainy: ['#1A2A3A', '#3B4F66'],
+  Dreamy: ['#5A1E96', '#B882FC'],
+  Vintage: ['#5C3A1A', '#A06B2E'],
+  Magical: ['#3B1259', '#FFB703'],
+  Romantic: ['#7B2CBF', '#FFB703'],
+  Dramatic: ['#0F0C15', '#FF4B4B'],
 };
 
 export default function Result() {

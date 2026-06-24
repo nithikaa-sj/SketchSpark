@@ -20,6 +20,12 @@ SketchSpark is an AI-powered drawing-idea generator for artists & beginners. Use
 - `POST /api/generate-idea` body: `{difficulty, category, mood}` → returns `GeneratedIdea` (Claude Sonnet 4.5)
 - `POST /api/generate-image` body: `{title, description, difficulty, category, mood}` → returns `{image_base64, mime_type}` (Gemini Nano Banana — pencil-sketch grayscale reference)
 
+## Selectors on Home
+- **Difficulty**: Beginner, Intermediate, Advanced
+- **Category**: Portrait, Nature, Animals, Anime, Objects, Fantasy
+- **Mood** (11): Calm, Dark, Happy, Aesthetic, Emotional, Rainy, Dreamy, Vintage, Magical, Romantic, Dramatic
+- **Reference Style** (only shown in image mode): Pencil Sketch, Charcoal Drawing, Watercolor Painting, Oil Painting, Ink Drawing
+
 ## Reference Image Feature
 - Home has a "Text only" / "Text + reference" mode toggle persisted in AsyncStorage
 - Result screen shows the image at the top with purple-glow border, "Creating your visual inspiration…" loader, tap-to-zoom modal, Download (Save to Photos via `expo-media-library`) and Share (`expo-sharing`) buttons
